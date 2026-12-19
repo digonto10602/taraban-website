@@ -52,6 +52,7 @@ INIT_DIR = Path(__file__).resolve().parent / "photo_inits"   # drawn package art
 TRAY_DENOISE, PACK_DENOISE, TRAY_BLUR = 0.85, 0.80, 0
 COMFY = os.environ.get("COMFY_URL", "http://127.0.0.1:8188")
 CKPT = os.environ.get("COMFY_CKPT", "RealVisXL_V5.0_fp16.safetensors")
+ENGINE = "auto"   # auto: Z-Image Turbo for meat trays, RealVisXL (SDXL) for packs; --engine overrides
 GPU_LOCK = os.environ.get("OMNI_GPU_LOCK", os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "omni-gpu.lock"))
 
 SETTINGS = dict(width=1152, height=896, steps=28, cfg=5.0, sampler="dpmpp_2m", scheduler="karras",
@@ -177,6 +178,58 @@ def workflow(pos: str, neg: str, seed: int, prefix: str, init: str | None = None
     return wf
 
 
+# ---------------- Z-Image Turbo engine (default for meat trays) ----------------
+# Settings copied from ComfyUI's official "Text to Image (Z-Image-Turbo)" template:
+# 8 steps, CFG 1, res_multistep / simple, AuraFlow shift 3, text encoder loaded as "lumina2".
+Z_UNET = os.environ.get("Z_UNET", "z_image_turbo_int8_convrot.safetensors")
+Z_CLIP = os.environ.get("Z_CLIP", "qwen_3_4b_fp8_mixed.safetensors")
+Z_VAE = os.environ.get("Z_VAE", "z_image_ae.safetensors")
+Z_SETTINGS = dict(width=1280, height=960, steps=8, cfg=1.0, sampler="res_multistep", scheduler="simple", shift=3.0,
+                  final_w=1200, final_h=900)
+
+# Tested on 2026-12-19: a short "smartphone photo" prompt gave the most natural meat; long, detailed prompts and
+# any stress on bones produced beaded red edges and blue sheen (same with the int8 and bf16 model files).
+Z_HEAD = "Smartphone photo of a black foam tray wrapped in clear cling film, as sold in a Dhaka supermarket. Inside: "
+Z_TAIL = (" The bottom right corner of the tray is empty. Plain warm off-white background, soft daylight, camera 30 degrees "
+          "above, photorealistic, no text or labels. The meat has clean, smooth knife-cut surfaces, firm texture and matte "
+          "creamy-white fat; no bubbly or beaded texture, no blue or purple sheen.")
+Z_MEAT = {
+    "m-curry-1": "about 14 chunks of fresh raw deep-red goat meat (khashir mangsho) with a little white fat, a few with a small piece of bone.",
+    "m-curry-05": "about 7 chunks of fresh raw deep-red goat meat (khashir mangsho) with a little white fat, one or two with a small piece of bone, in a small tray.",
+    "m-raan": "one whole raw leg of a small goat (raan), deep red meat with a thin smooth layer of creamy-white fat, the clean white shank bone end showing at one side.",
+    "m-chaap": "five small raw goat rib chops in a row, each a small round piece of deep red meat with a thin white fat edge on a thin curved rib bone.",
+    "m-boneless": "about 500 g of boneless raw goat meat cut into neat 3 cm cubes, deep red lean meat, no bones.",
+    "m-keema": "about 500 g of freshly minced raw goat meat (keema) in a loose mound, deep red with tiny white flecks of fat.",
+    "m-nalli": "four thick round slices of raw goat shank (nalli), each deep red meat around a small round white bone with marrow in the centre.",
+    "m-kolija": "about 500 g of fresh raw goat liver in a few thick glossy dark maroon slices.",
+    "m-paya": "four cleaned raw goat trotters (paya), pale cream skin, side by side, each with a small dark cloven hoof.",
+    "m-mogoj": "two fresh raw goat brains, pale pinkish-cream with fine red veins, on crushed ice.",
+    "m-bhuri": "about 500 g of cleaned raw goat tripe (bhuri) in palm-sized pieces, pale cream honeycomb texture.",
+}
+
+
+def z_prompt(pid: str, extra: str = "") -> str:
+    return f"{extra + ' ' if extra else ''}{Z_HEAD}{Z_MEAT[pid]}{Z_TAIL}"
+
+
+def workflow_z(pos: str, seed: int, prefix: str) -> dict:
+    s = Z_SETTINGS
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": Z_UNET, "weight_dtype": "default"}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": Z_CLIP, "type": "lumina2", "device": "default"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": Z_VAE}},
+        "4": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": s["shift"]}},
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"text": pos, "clip": ["2", 0]}},
+        "6": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+        "7": {"class_type": "EmptySD3LatentImage", "inputs": {"width": s["width"], "height": s["height"], "batch_size": 1}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0],
+              "latent_image": ["7", 0], "seed": seed, "steps": s["steps"], "cfg": s["cfg"],
+              "sampler_name": s["sampler"], "scheduler": s["scheduler"], "denoise": 1.0}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+        "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": prefix}},
+    }
+
+
 def api(path: str, data: dict | None = None, timeout: float = 30):
     req = urllib.request.Request(COMFY + path, data=json.dumps(data).encode() if data is not None else None,
                                  headers={"Content-Type": "application/json"} if data is not None else {})
@@ -240,6 +293,10 @@ def run_one(pid: str, seed: int, idx: int, extra: str, denoise: float | None = N
     d = denoise if denoise is not None else (TRAY_DENOISE if PRODUCTS[pid][0] == "tray" else PACK_DENOISE)
     b = blur if blur is not None else (TRAY_BLUR if PRODUCTS[pid][0] == "tray" else 0)
     wf = workflow(pos, neg, seed, f"taraban/{pid}_c{idx}", upload(init) if init else None, d if init else 1.0, b if init else 0)
+    engine = ENGINE if ENGINE != "auto" else ("zimage" if pid in Z_MEAT else "sdxl")
+    if engine == "zimage":
+        pos, neg, init, d, b = z_prompt(pid, extra), "", None, 1.0, 0
+        wf = workflow_z(pos, seed, f"taraban/{pid}_c{idx}")
     t0 = time.time()
     pr = api("/prompt", {"prompt": wf, "client_id": "taraban-gen-photos"})
     prompt_id = pr["prompt_id"]
@@ -264,7 +321,9 @@ def run_one(pid: str, seed: int, idx: int, extra: str, denoise: float | None = N
     CAND_DIR.mkdir(parents=True, exist_ok=True)
     out = CAND_DIR / f"{pid}_c{idx}.jpg"
     img.save(out, "JPEG", quality=92)
-    meta = dict(id=pid, candidate=idx, seed=seed, model=CKPT, settings=SETTINGS, positive=pos, negative=neg,
+    meta = dict(id=pid, candidate=idx, seed=seed, engine=engine,
+                model=(Z_UNET if engine == 'zimage' else CKPT), settings=(Z_SETTINGS if engine == 'zimage' else SETTINGS),
+                positive=pos, negative=neg,
                 init=init.name if init else None, init_denoise=d if init else None, init_blur=b if init else None,
                 comfy_file=im, seconds=round(time.time() - t0, 1), made=time.strftime("%Y-%m-%dT%H:%M:%S"))
     out.with_suffix(".json").write_text(json.dumps(meta, indent=2))
@@ -300,11 +359,14 @@ def main():
     ap.add_argument("--extra", default="", help="extra text put in front of the prompt")
     ap.add_argument("--denoise", type=float, default=None, help="img2img strength from the drawn art (default 0.75 trays / 0.80 packs)")
     ap.add_argument("--blur", type=int, default=None, help="blur radius applied to the drawn art before img2img")
+    ap.add_argument("--engine", choices=["auto", "zimage", "sdxl"], default="auto", help="image model (default auto)")
     ap.add_argument("--no-init", action="store_true", help="plain text-to-image, ignore scripts/photo_inits/")
     ap.add_argument("--pick", action="append", default=[], metavar="ID=N", help="publish candidate N as the final photo")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
 
+    global ENGINE
+    ENGINE = a.engine
     if a.list:
         print("\n".join(PRODUCTS))
         return

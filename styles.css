@@ -545,7 +545,15 @@ table.ptable { width: 100%; border-collapse: collapse; font-size: 15.5px; }
 .pack .photo { opacity: 0; transition: opacity .25s ease; }
 .pack.has-photo .photo { opacity: 1; }
 .pack.other .label { transition: right .25s ease, bottom .25s ease, width .25s ease, transform .25s ease; }
-.pack.other.has-photo .label { right: 5%; bottom: 7%; width: 45%; font-size: clamp(6.5px, 4.3cqw, 14px); transform: rotate(-3deg); }
+.pack.has-photo .label { right: 5%; bottom: 7%; width: 45%; font-size: clamp(6.5px, 4.3cqw, 14px); transform: rotate(-3deg); }
+/* meat-tray photos fill the whole frame, so each one is nudged to bring the meat out from under the tag */
+.pack.has-photo:not(.other) .label { right: 3%; bottom: 4%; }
+.pack.has-photo .photo[src$="/m-chaap.jpg"] { transform: translateY(-24%) scale(1.16); transform-origin: 50% 0; }
+.pack.has-photo .photo[src$="/m-kolija.jpg"] { transform: translate(-6%, -6%) scale(1.12); }
+.line .pack.has-photo:not(.other) .photo[src] { transform: none; }
+/* "Illustrative photo" note: shown under a pack only when that pack carries a photo */
+.photo-note { display: none; font-size: 14px; line-height: 1.3; color: var(--muted); font-weight: 400; margin-top: 5px; }
+.pack.has-photo + .photo-note { display: block; }
 /* a badge laid over a photo would hide the top of the bottle or jar: show it as a chip under the name instead */
 .card.photo-card .badge { position: static; align-self: flex-start; margin-top: 4px; }
 .card.photo-card .card-link { order: -1; }
@@ -558,8 +566,9 @@ table.ptable { width: 100%; border-collapse: collapse; font-size: 15.5px; }
   .card:hover .pack.other.has-photo:not(.bundle) .photo[src$="/o-coconut.jpg"] { transform: translateX(-15%) scale(1.11); }
 }
 @media (max-width: 600px) {
-  .pack.other.has-photo .label { right: 2.5%; bottom: 4%; width: 46%; }
-  .pack.other.has-photo .label img { width: 2.1em; }
+  .pack.has-photo .label { right: 2.5%; bottom: 4%; width: 46%; }
+  .pack.has-photo .label img { width: 2.1em; }
+  .pdp-media .photo-note { padding: 0 14px; }
 }
 @media (max-width: 1180px) {
   .hscroll { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 12px; scrollbar-width: thin; }

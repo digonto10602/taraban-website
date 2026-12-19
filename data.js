@@ -49,6 +49,11 @@ window.SHOP = {
     { name: "11 AM–2 PM", bn: "বেলা ১১টা–দুপুর ২টা" },
     { name: "4–8 PM", bn: "বিকেল ৪টা–রাত ৮টা" },
   ],
+  // The product photos in assets/products/ are generated pictures, not photos of our own packs, so the site
+  // prints "Illustrative photo" / "ছবি প্রতীকী" under every product photo (cards and product pages).
+  // When ALL photos have been replaced by real ones, set this to false. To switch the note off for a single
+  // product that already has a real photo, add `realPhoto: true` to that product below.
+  photosIllustrative: true,
   // "Everyday staples" quick-add row on the home page (product ids, in display order).
   staples: ["m-curry-1", "m-curry-05", "m-keema", "o-mustard-1", "g-masala", "g-rice"],
   // "Goes well with" suggestions on product pages and in the cart. These are cooking pairings chosen by

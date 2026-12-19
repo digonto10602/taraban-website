@@ -143,11 +143,12 @@
   // A pack whose photo has loaded gets the class "has-photo": styles.css then zooms the photo so the product
   // fills the frame and turns the sticker into a corner tag that sits beside the product, not on top of it.
   const noPhoto = new Set(); // ids whose photo is missing, so we do not ask for it again on every redraw
-  const hasPhoto = new Set(); // ids whose photo has loaded
+  const hasPhoto = new Set([].concat(load("tf_photos", [])).filter((x) => typeof x === "string")); // ids whose photo has loaded (remembered, so pages do not shift on the next visit)
   const photoBg = {}; // id -> background colour of that photo
   document.addEventListener("load", (e) => {
     const el = e.target; if (!el || !el.classList || !el.classList.contains("photo")) return;
-    const m = /products\/([^/]+)\.jpg/.exec(el.getAttribute("src") || ""); if (m) hasPhoto.add(m[1]);
+    const m = /products\/([^/]+)\.jpg/.exec(el.getAttribute("src") || "");
+    if (m && !hasPhoto.has(m[1])) { hasPhoto.add(m[1]); save("tf_photos", [...hasPhoto]); }
     const pk = el.closest(".pack"); if (pk) pk.classList.add("has-photo");
     // Paint the frame in the photo's own studio-background colour (its top-right pixel), so that when the
     // photo is moved sideways to make room for the sticker no differently coloured strip shows beside it.
@@ -163,7 +164,11 @@
   }, true);
   document.addEventListener("error", (e) => {
     const el = e.target; if (!el || !el.classList || !el.classList.contains("photo")) return;
-    const m = /products\/([^/]+)\.jpg/.exec(el.getAttribute("src") || ""); if (m) noPhoto.add(m[1]);
+    const m = /products\/([^/]+)\.jpg/.exec(el.getAttribute("src") || ""); if (!m) return;
+    noPhoto.add(m[1]);
+    if (hasPhoto.delete(m[1])) save("tf_photos", [...hasPhoto]); // the photo was there on an earlier visit and is gone now
+    const pk = el.closest(".pack"); if (pk) { pk.classList.remove("has-photo"); pk.style.backgroundColor = ""; }
+    const cd = el.closest(".card"); if (cd) cd.classList.remove("photo-card");
   }, true);
   function pack(p, big = false) {
     const tray = window.isTray(p), pid = p.id.replace(/^box-.*/, "b-custom");
@@ -172,6 +177,9 @@
       <div class="label" aria-hidden="true"><div class="lt"><img src="${LOGO}" alt=""><div><b>${esc(p.name)}</b><span class="tag-bn">${esc(p.bn)}</span></div></div>
       <div class="lp"><span>${esc(wt(p.weight))}</span><span>${fmt(p.price)}</span></div></div></div>`;
   }
+  // "Illustrative photo" note under a product photo (SHOP.photosIllustrative in data.js). styles.css shows it
+  // only when the pack before it really carries a photo.
+  const photoNote = (p) => (S.photosIllustrative && !p.realPhoto ? `<span class="photo-note">${t("photo.note")}</span>` : "");
   function stepper(kind, id, q, name, extra = "") {
     const [dec, inc] = { card: ["dec", "inc"], box: ["bdec", "binc"], line: ["cdec", "cinc"] }[kind];
     return `<div class="qty ${extra}" role="group" aria-label="${esc(t("qty.group", { name }))}">
@@ -197,7 +205,7 @@
     const badge = tx(p, "badge");
     return `<article class="card ${qtyOf(p.id) ? "in-cart" : ""} ${hasPhoto.has(p.id) ? "photo-card" : ""}" data-card="${p.id}">
       ${badge ? `<span class="badge">${esc(badge)}</span>` : ""}
-      <a class="card-link" href="#/product/${p.id}">${pack(p)}${names(p)}</a>
+      <a class="card-link" href="#/product/${p.id}">${pack(p)}${photoNote(p)}${names(p)}</a>
       ${subline(p)}${priceBlock(p)}
       <div class="actions">${cardActions(p)}</div></article>`;
   }
@@ -457,7 +465,7 @@
       const goes = goesWith(p).slice(0, 3), gids = new Set(goes.map((x) => x.id));
       const rel = P.filter((x) => x.cat === p.cat && x.id !== p.id && !gids.has(x.id)).slice(0, 4);
       return `<nav class="crumbs" aria-label="${esc(t("crumbs"))}"><a href="#/">${t("tab.home")}</a> / <a href="#/shop/${c.id}">${esc(nm(c))}</a> / ${esc(nm(p))}</nav>
-        <section class="pdp"><div class="pdp-media">${pack(p, true)}</div><div class="pdp-info">
+        <section class="pdp"><div class="pdp-media">${pack(p, true)}${photoNote(p)}</div><div class="pdp-info">
           ${badge ? `<span class="badge static">${esc(badge)}</span>` : ""}
           <h1>${esc(nm(p))}</h1><div class="bn"><span lang="${other()}">${esc(nm2(p))}</span> · ${esc(wt(p.weight))}</div>
           <div class="pdp-price">${priceBlock(p)}</div>
@@ -601,7 +609,7 @@
   const pickActions = (p) => (box[p.id] ? stepper("box", p.id, box[p.id], nm(p), "qty-wide")
     : `<button type="button" class="btn btn-ghost add" data-binc="${p.id}" aria-label="${esc(t("box.add.aria", { name: nm(p), weight: wt(p.weight) }))}">${t("box.add")}</button>`);
   const pickCard = (p) => `<article class="card pick ${box[p.id] ? "on" : ""}" data-pick="${p.id}">
-      ${pack(p)}${names(p)}${subline(p)}
+      ${pack(p)}${photoNote(p)}${names(p)}${subline(p)}
       <div class="price-row"><span class="price">${fmt(p.price)}</span> <span class="unit">/ ${unitOf(p)}</span></div>
       <div class="actions">${pickActions(p)}</div></article>`;
   function boxHint(count) {
