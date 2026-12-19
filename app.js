@@ -180,6 +180,13 @@
   // "Illustrative photo" note under a product photo (SHOP.photosIllustrative in data.js). styles.css shows it
   // only when the pack before it really carries a photo.
   const photoNote = (p) => (S.photosIllustrative && !p.realPhoto ? `<span class="photo-note">${t("photo.note")}</span>` : "");
+  // Photo credit, product page only: `photoCredit` on a product in data.js (a picture by someone else, used under its licence).
+  function photoCredit(p) {
+    const c = p.photoCredit; if (!c || !c.by) return "";
+    const link = (text, url) => (/^https?:\/\//i.test(String(url || "")) ? `<a class="tlink" lang="en" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : `<span lang="en">${esc(text)}</span>`);
+    const who = [link(c.by, c.url), c.license ? link(c.license, c.licenseUrl) : ""].filter(Boolean).join(", ");
+    return `<span class="photo-credit">${t("photo.credit", { who })}${c.edited ? " " + t("photo.edited") : ""}</span>`;
+  }
   function stepper(kind, id, q, name, extra = "") {
     const [dec, inc] = { card: ["dec", "inc"], box: ["bdec", "binc"], line: ["cdec", "cinc"] }[kind];
     return `<div class="qty ${extra}" role="group" aria-label="${esc(t("qty.group", { name }))}">
@@ -413,7 +420,7 @@
       const perk = (i, ico) => `<li class="perk"><span class="ico" aria-hidden="true">${ico}</span><div><b>${t(`perk.${i}.t`)}</b><span class="d">${t(`perk.${i}.d`)}</span></div></li>`;
       return `<section class="hero">${bambooSVG()}
         <div class="hero-head"><h1>${t("hero.h1")}</h1><p>${t("hero.p")}</p></div>
-        <a class="hero-pack" href="#/product/${hero.id}" aria-label="${esc(`${nm(hero)}, ${wt(hero.weight)}, ${fmt(hero.price)}`)}">${pack(hero, true)}</a>
+        <a class="hero-pack" href="#/product/${hero.id}" aria-label="${esc(`${nm(hero)}, ${wt(hero.weight)}, ${fmt(hero.price)}`)}">${pack(hero, true)}${photoNote(hero)}</a>
         <div class="hero-act"><div class="row"><a class="btn btn-primary btn-lg" id="heroCta" href="#/shop/mutton">${t("hero.cta1")}</a><a class="btn btn-ghost btn-lg hero-2nd" href="#/builder">${t("hero.cta2")}</a></div>
         ${promiseHTML()}<p class="cod-pill">💵 ${t("cod.big")}</p></div></section>
         <ul class="perks">${perk(1, "🐐")}${perk(2, "🚚")}${perk(3, "💵")}${perk(4, "🌙")}</ul>
@@ -465,7 +472,7 @@
       const goes = goesWith(p).slice(0, 3), gids = new Set(goes.map((x) => x.id));
       const rel = P.filter((x) => x.cat === p.cat && x.id !== p.id && !gids.has(x.id)).slice(0, 4);
       return `<nav class="crumbs" aria-label="${esc(t("crumbs"))}"><a href="#/">${t("tab.home")}</a> / <a href="#/shop/${c.id}">${esc(nm(c))}</a> / ${esc(nm(p))}</nav>
-        <section class="pdp"><div class="pdp-media">${pack(p, true)}${photoNote(p)}</div><div class="pdp-info">
+        <section class="pdp"><div class="pdp-media">${pack(p, true)}${photoNote(p)}${photoCredit(p)}</div><div class="pdp-info">
           ${badge ? `<span class="badge static">${esc(badge)}</span>` : ""}
           <h1>${esc(nm(p))}</h1><div class="bn"><span lang="${other()}">${esc(nm2(p))}</span> · ${esc(wt(p.weight))}</div>
           <div class="pdp-price">${priceBlock(p)}</div>

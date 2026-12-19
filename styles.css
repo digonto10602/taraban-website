@@ -550,10 +550,19 @@ table.ptable { width: 100%; border-collapse: collapse; font-size: 15.5px; }
 .pack.has-photo:not(.other) .label { right: 3%; bottom: 4%; }
 .pack.has-photo .photo[src$="/m-chaap.jpg"] { transform: translateY(-24%) scale(1.16); transform-origin: 50% 0; }
 .pack.has-photo .photo[src$="/m-kolija.jpg"] { transform: translate(-6%, -6%) scale(1.12); }
+/* curry-cut trays: zoom from the bottom-right corner, so the tag sits over the tray corner and the table, not the meat */
+.pack.has-photo .photo[src*="/m-curry-"] { transform: scale(1.16); transform-origin: 100% 100%; }
 .line .pack.has-photo:not(.other) .photo[src] { transform: none; }
 /* "Illustrative photo" note: shown under a pack only when that pack carries a photo */
 .photo-note { display: none; font-size: 14px; line-height: 1.3; color: var(--muted); font-weight: 400; margin-top: 5px; }
 .pack.has-photo + .photo-note { display: block; }
+.hero-pack { text-decoration: none; }
+/* on the hero the note sits on the photo itself (top-left corner), clear of the bamboo art behind */
+.hero-pack .photo-note { position: absolute; z-index: 3; left: 10px; top: 10px; margin: 0; padding: 3px 10px; border-radius: 999px; background: #fffdf6; }
+/* photo credit (product page): who made the original picture and its licence */
+.photo-credit { display: none; font-size: 14px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
+.pack.has-photo ~ .photo-credit { display: block; }
+.photo-credit .tlink { display: inline-block; padding: 13px 0; margin: -13px 0; font-weight: 400; } /* 44px tall to tap, without making the line taller */
 /* a badge laid over a photo would hide the top of the bottle or jar: show it as a chip under the name instead */
 .card.photo-card .badge { position: static; align-self: flex-start; margin-top: 4px; }
 .card.photo-card .card-link { order: -1; }
@@ -568,7 +577,7 @@ table.ptable { width: 100%; border-collapse: collapse; font-size: 15.5px; }
 @media (max-width: 600px) {
   .pack.has-photo .label { right: 2.5%; bottom: 4%; width: 46%; }
   .pack.has-photo .label img { width: 2.1em; }
-  .pdp-media .photo-note { padding: 0 14px; }
+  .pdp-media .photo-note, .pdp-media .photo-credit { padding: 0 14px; }
 }
 @media (max-width: 1180px) {
   .hscroll { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 12px; scrollbar-width: thin; }

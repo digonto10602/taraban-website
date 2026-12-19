@@ -96,14 +96,21 @@ window.CATEGORIES = [
  *  other: bottle | jar | sack | pouch
  * weight: "1 kg", "500 g", "1 L", "500 ml", "4 pcs" … the price per kg on the card is worked out
  *         from this (only for kg / g weights).
- * serves: (meat packs) how many people one pack feeds, shown as "Serves 4–5 people". */
+ * serves: (meat packs) how many people one pack feeds, shown as "Serves 4–5 people".
+ * photoCredit: (optional) set it when the photo in assets/products/<id>.jpg uses someone else's picture.
+ *         The product page then prints "Photo: <by>, <license> (edited)" under the photo, with links.
+ *         { by: "name", url: "page of the original picture", license: "CC BY-SA 3.0",
+ *           licenseUrl: "page of the licence", edited: true if the picture was changed }
+ *         Remove it when you replace that photo with your own. */
 window.PRODUCTS = [
   // ---------- MUTTON (Black Bengal goat) ----------
   { id: "m-curry-1", cat: "mutton", name: "Curry Cut, Bone-in", bn: "কারি কাট (হাড়সহ)", weight: "1 kg", price: 1350, art: "curry", serves: "4–5",
+    photoCredit: { by: "Biswarup Ganguly", url: "https://commons.wikimedia.org/wiki/File:Goat_Meat_5983.JPG", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", edited: true },
     desc: "Mixed bone-in pieces from shoulder, rib and leg — the everyday cut for jhol and bhuna. Lean, deep-red Black Bengal meat with a thin white fat cap.",
     descBn: "কাঁধ, পাঁজর ও রানের হাড়সহ মেশানো টুকরা — ঝোল আর ভুনার জন্য প্রতিদিনের কাট। চর্বি কম, গাঢ় লাল ব্ল্যাক বেঙ্গল খাসির মাংস, ওপরে পাতলা সাদা চর্বির স্তর।",
     badge: "Best seller", badgeBn: "সবচেয়ে জনপ্রিয়" },
   { id: "m-curry-05", cat: "mutton", name: "Curry Cut, Bone-in", bn: "কারি কাট (হাড়সহ)", weight: "500 g", price: 690, art: "curry", serves: "2–3",
+    photoCredit: { by: "Biswarup Ganguly", url: "https://commons.wikimedia.org/wiki/File:Goat_Meat_5983.JPG", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", edited: true },
     desc: "Half-kilo pack of mixed bone-in curry pieces. Perfect for two.",
     descBn: "হাড়সহ কারি কাটের আধা কেজির প্যাকেট। ছোট পরিবারের জন্য একদম ঠিক।" },
   { id: "m-raan", cat: "mutton", name: "Whole Raan (Leg)", bn: "আস্ত রান", weight: "≈1.5 kg", price: 2250, art: "leg", serves: "6–8",
