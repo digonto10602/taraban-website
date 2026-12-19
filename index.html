@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taraban Farms — Black Bengal Mutton &amp; Organic Food</title>
+  <meta name="claude:search" content="An online shop for Black Bengal goat mutton, cold-pressed oils and organic pantry food, styled like a supermarket meat aisle with packaged trays and price labels. Shoppers add packs to a cart, build their own discounted bundle box, see a BDT bill with VAT and free delivery, and place a cash-on-delivery order. Green bamboo minimalist look, with a mutton market price tracker." />
+  <meta name="description" content="Order fresh Black Bengal goat mutton, cold-pressed oils and organic food in Bangladesh. Free delivery, cash on delivery." />
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="topbar">🚚 Free delivery on every order · 💵 Pay cash on delivery · bKash coming soon</div>
+  <header class="header">
+    <a href="#/" class="brand" aria-label="Taraban Farms home">
+      <img src="assets/logo.png" alt="Taraban Farms logo" />
+      <span><b>Taraban Farms</b><small>তারাবান ফার্মস</small></span>
+    </a>
+    <form class="search" id="searchForm" role="search">
+      <input id="searchInput" type="search" placeholder="Search mutton, oils, honey…" aria-label="Search products" />
+      <button aria-label="Search">⌕</button>
+    </form>
+    <nav class="nav">
+      <a href="#/shop/mutton">Mutton</a>
+      <a href="#/shop/bundles">Bundles</a>
+      <a href="#/builder">Build a box</a>
+      <a href="#/prices">Today's price</a>
+      <a href="#/cart" class="cart-link" aria-label="Cart">🛒 <span id="cartCount">0</span></a>
+    </nav>
+  </header>
+  <div class="catbar" id="catbar"></div>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="bamboo-row" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div>
+        <img src="assets/logo.png" alt="" class="footer-logo" />
+        <p>Black Bengal goat raised on open pasture, and honest food from Bangladeshi farms.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="#/shop/mutton">Black Bengal Mutton</a><a href="#/shop/oils">Cold-Pressed Oils</a><a href="#/shop/organic">Organic Pantry</a><a href="#/shop/bundles">Ready Bundles</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="#/prices">Market price tracker</a><a href="#/faq">Delivery &amp; payment</a><a href="#/orders">My orders</a>
+      </div>
+    </div>
+    <p class="copy">© <span id="year"></span> Taraban Farms · All prices in BDT, VAT shown at checkout</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="art.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
