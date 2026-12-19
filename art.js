@@ -107,10 +107,14 @@
       <path d="M160,102 l0,120" stroke="#1e4d2b" stroke-width="10" opacity=".9"/></svg>`; },
   };
 
+  // Every drawing gets its own gradient ids. With shared ids the browser uses the first copy on the
+  // page, and if that copy sits inside a hidden element (display:none) all the others lose their fill.
+  let uid = 0;
   window.packageArt = function (p) {
     const R = rng(p.id);
     const fn = draw[p.art] || draw.curry;
-    return fn(R, p);
+    const u = "-" + (++uid);
+    return fn(R, p).replace(/id="(tray|meat|liver|film)"/g, `id="$1${u}"`).replace(/url\(#(tray|meat|liver|film)\)/g, `url(#$1${u})`);
   };
   window.isTray = (p) => !["bottle", "jar", "sack", "pouch", "bundle"].includes(p.art);
 })();

@@ -19,7 +19,8 @@ A Walmart-meat-aisle-style shop for **Taraban Farms** (তারাবান ফ
 
 ## Stack
 Plain static site, no build step: `index.html`, `styles.css`, `data.js` (products, prices, VAT,
-market price), `art.js` (SVG package art), `app.js` (hash-router SPA, cart in localStorage),
+phone number, delivery areas and time slots, market price), `i18n.js` (all interface text in English
+and Bangla), `art.js` (SVG package art), `app.js` (hash-router SPA, cart in localStorage),
 `assets/logo.png` (logo with "Safe Food Movement" removed). Works on GitHub Pages as is.
 
 ## Your tasks, in order
@@ -38,7 +39,15 @@ market price), `art.js` (SVG package art), `app.js` (hash-router SPA, cart in lo
 4. Wait ~1 minute, open https://taraban-website.github.io/ and confirm it loads. Give the user both links.
 
 ## Editing later
-- Prices, products, VAT rate, market price: `data.js` only.
+- Prices, products, VAT rate, market price, shop phone / WhatsApp number (`SHOP.phone`), delivery
+  areas and time slots: `data.js` only. Every product has `bn` / `descBn` (Bangla) and meat packs
+  have `serves`. While `SHOP.phone` still contains an `X`, the WhatsApp / Call buttons lead to the
+  contact section instead of a real link.
+- Button labels, headings, checkout and error text (English + Bangla): `i18n.js` only.
 - New package art kinds: add a function in `art.js` `draw` and set `art:` on the product.
 - bKash: follow the plan in `RESEARCH.md` (needs a small server for the secret keys; do not put
   bKash credentials in this static site).
+
+## Product photos
+Drawn SVG art is the fallback. If `assets/products/<product id>.jpg` exists, the site shows that photo
+instead (label sticker stays on top). To make real photos with the user's ComfyUI, follow `COMFYUI_PROMPT.md`.

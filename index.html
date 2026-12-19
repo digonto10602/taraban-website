@@ -2,36 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Taraban Farms — Black Bengal Mutton &amp; Organic Food</title>
-  <meta name="claude:search" content="An online shop for Black Bengal goat mutton, cold-pressed oils and organic pantry food, styled like a supermarket meat aisle with packaged trays and price labels. Shoppers add packs to a cart, build their own discounted bundle box, see a BDT bill with VAT and free delivery, and place a cash-on-delivery order. Green bamboo minimalist look, with a mutton market price tracker." />
-  <meta name="description" content="Order fresh Black Bengal goat mutton, cold-pressed oils and organic food in Bangladesh. Free delivery, cash on delivery." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e4d2b" />
+  <title>Taraban Farms — Black Bengal Mutton &amp; Natural Food</title>
+  <meta name="claude:search" content="An online shop for Black Bengal goat mutton, cold-pressed oils and organic pantry food, styled like a supermarket meat aisle with packaged trays and price labels. Shoppers add packs to a cart, build their own discounted bundle box, see a BDT bill with VAT and free delivery, and place a cash-on-delivery order. Green bamboo minimalist look, with a mutton market price tracker. English and Bangla." />
+  <meta name="description" content="Order fresh Black Bengal goat mutton, cold-pressed oils and natural food in Bangladesh. Free delivery, cash on delivery. তারাবান ফার্মস — খাসির মাংস, ঘানি ভাঙা তেল ও খাঁটি খাবার।" />
   <link rel="icon" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="topbar">🚚 Free delivery on every order · 💵 Pay cash on delivery · bKash coming soon</div>
+  <a class="skip" id="skipLink" href="#/" data-i18n="skip">Skip to main content</a>
+  <div class="topbar"><span class="tb-long" data-i18n="topbar">🚚 Free delivery on every order · 💵 Pay cash on delivery · bKash coming soon</span><span class="tb-short" data-i18n="topbar.short">🚚 Free delivery · 💵 Cash on delivery</span></div>
   <header class="header">
-    <a href="#/" class="brand" aria-label="Taraban Farms home">
-      <img src="assets/logo.png" alt="Taraban Farms logo" />
-      <span><b>Taraban Farms</b><small>তারাবান ফার্মস</small></span>
+    <a href="#/" class="brand" aria-label="Taraban Farms — তারাবান ফার্মস">
+      <img src="assets/logo.png" alt="" width="50" height="50" />
+      <span><b>Taraban Farms</b><small lang="bn">তারাবান ফার্মস</small></span>
     </a>
     <form class="search" id="searchForm" role="search">
-      <input id="searchInput" type="search" placeholder="Search mutton, oils, honey…" aria-label="Search products" />
-      <button aria-label="Search">⌕</button>
+      <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search mutton, oils, honey…" aria-label="Search products" data-i18n-attr="placeholder:search.ph,aria-label:search.aria" />
+      <button type="submit" aria-label="Search" data-i18n-attr="aria-label:search.btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     </form>
-    <nav class="nav">
-      <a href="#/shop/mutton">Mutton</a>
-      <a href="#/shop/bundles">Bundles</a>
-      <a href="#/builder">Build a box</a>
-      <a href="#/prices">Today's price</a>
-      <a href="#/cart" class="cart-link" aria-label="Cart">🛒 <span id="cartCount">0</span></a>
+    <nav class="nav" aria-label="Main menu" data-i18n-attr="aria-label:nav.aria">
+      <a href="#/shop/mutton" data-i18n="nav.mutton">Mutton</a>
+      <a href="#/shop/bundles" data-i18n="nav.bundles">Bundles</a>
+      <a href="#/builder" data-i18n="nav.builder">Build a box</a>
+      <a href="#/prices" data-i18n="nav.prices">Today's price</a>
     </nav>
+    <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.aria">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+    <a href="#/cart" class="cart-link" id="cartLink" aria-label="Cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.6" fill="currentColor"/><circle cx="17.5" cy="20" r="1.6" fill="currentColor"/><path d="M2 3h3l2.6 12.5h10.8L21 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="count" id="cartCount">0</span><span class="total" id="cartTotal"></span>
+    </a>
   </header>
-  <div class="catbar" id="catbar"></div>
+  <nav class="catbar" id="catbar" aria-label="Categories" data-i18n-attr="aria-label:cat.aria"></nav>
 
   <main id="app" tabindex="-1"></main>
 
@@ -39,24 +48,50 @@
     <div class="bamboo-row" aria-hidden="true"></div>
     <div class="footer-inner">
       <div>
-        <img src="assets/logo.png" alt="" class="footer-logo" />
-        <p>Black Bengal goat raised on open pasture, and honest food from Bangladeshi farms.</p>
+        <img src="assets/logo.png" alt="" class="footer-logo" width="90" height="90" />
+        <p data-i18n="foot.about">Black Bengal goat raised on open pasture, and honest food from Bangladeshi farms.</p>
       </div>
       <div>
-        <h4>Shop</h4>
-        <a href="#/shop/mutton">Black Bengal Mutton</a><a href="#/shop/oils">Cold-Pressed Oils</a><a href="#/shop/organic">Organic Pantry</a><a href="#/shop/bundles">Ready Bundles</a>
+        <h2 data-i18n="foot.shop">Shop</h2>
+        <div id="footShop"></div>
       </div>
       <div>
-        <h4>Help</h4>
-        <a href="#/prices">Market price tracker</a><a href="#/faq">Delivery &amp; payment</a><a href="#/orders">My orders</a>
+        <h2 data-i18n="foot.help">Help</h2>
+        <a href="#/faq" data-i18n="foot.faq">Delivery, payment and contact</a>
+        <a href="#/prices" data-i18n="foot.tracker">Market price tracker</a>
+        <a href="#/orders" data-i18n="foot.orders">My orders</a>
+      </div>
+      <div>
+        <h2 data-i18n="foot.contact">Talk to us</h2>
+        <div class="foot-contact" id="footContact"></div>
       </div>
     </div>
-    <p class="copy">© <span id="year"></span> Taraban Farms · All prices in BDT, VAT shown at checkout</p>
+    <p class="copy">© <span id="year"></span> <span data-i18n="foot.copy">Taraban Farms · All prices in BDT (৳), VAT shown at checkout</span></p>
   </footer>
 
+  <!-- Phone bottom bar: Home, Shop, Build a box, Cart (item count + BDT total) -->
+  <nav class="tabbar" id="tabbar" aria-label="Main menu" data-i18n-attr="aria-label:nav.aria">
+    <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5V20h-5.5v-5.5h-6V20H3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i18n="tab.home">Home</span></a>
+    <a href="#/shop" data-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1 11.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="tab.shop">Shop</span></a>
+    <a href="#/builder" data-tab="builder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i18n="tab.builder">Build a box</span></a>
+    <a href="#/cart" data-tab="cart" id="tabCart" class="tab-cart" aria-label="Cart"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.6" fill="currentColor"/><circle cx="17.5" cy="20" r="1.6" fill="currentColor"/><path d="M2 3h3l2.6 12.5h10.8L21 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="tab-count" id="tabCount" hidden>0</b></span><span id="tabTotal">Cart</span></a>
+  </nav>
+
+  <!-- Mini-cart drawer: slides in when something is added -->
+  <div class="drawer-wrap" id="drawer" hidden>
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1">
+      <header class="drawer-head"><h2 id="drawerTitle">Your cart</h2><button type="button" class="icon-btn" id="drawerClose" data-close-drawer aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </aside>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:20px;text-align:center">Please turn on JavaScript to use the Taraban Farms shop. · দোকানটি ব্যবহার করতে জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
 
   <script src="data.js"></script>
+  <script src="i18n.js"></script>
   <script src="art.js"></script>
   <script src="app.js"></script>
 </body>

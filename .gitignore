@@ -1,3 +1,6 @@
 *.zip
 .DS_Store
+assets/products/_candidates/
+assets/products/_refs/
 safe_food_movement_taraban_farms_logo.jpg
+scripts/__pycache__/
